@@ -94,6 +94,14 @@ function runScanTests() {
       assert.deepEqual(core.readJSON(file).items[0].languages, expected);
       assert.deepEqual(fs.readFileSync(pack.copyFile), before);
     });
+    check('略過名稱與說明合併的計數行，不併入商品說明', () => {
+      for (const counts of ['名稱／說明：22／146 計數單位', '名稱 / 說明: 22 / 146 計數單位']) {
+        const text = listing(languages, true)
+          .replace(/^名稱計數：.*\n/gm, '')
+          .replace(/^說明計數：.*/gm, counts);
+        assert.deepEqual(parseListingCopy(text), languages);
+      }
+    });
     check('保留多行說明與段落', () => {
       const copy = structuredClone(languages); copy.en.description = 'First line.\n\nSecond line.';
       assert.deepEqual(parseListingCopy(listing(copy)), copy);
